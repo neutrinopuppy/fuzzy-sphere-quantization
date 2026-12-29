@@ -1,0 +1,304 @@
+A Numerical Approach to Quantization
+Lean verification for 2611.19646v1.pdf
+Source PDF SHA-256  4a3190f5e9844d0056f7d689045c6a6a4549233bb289f991987613eb87d3b1cb
+
+PASS   Rebuilt all 25 project modules from Lean source using the pinned Mathlib cache.
+PASS   Checked the two examples starting from Weyl.Rules.
+PASS   All 156 named lemmas and theorems depend only on propext, Classical.choice and Quot.sound.
+PASS   No sorry, admit, unsafe, native_decide or new axiom declarations in the proof sources.
+PASS   Replayed every project module with the Lean kernel against its imports.
+
+The source-to-formula correspondence is described in README.md.
+The build checks the formal statements and their proofs. It does not verify numerical experiments.
+
+1. Toolchain, Mathlib revision and build
+$ lake build Paper
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Lake version 5.0.0-src+6be762c (Lean version 4.37.1)
+58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf
+✔ [6118/6198] Built Paper.Core (2.3s)
+✔ [6293/6341] Built Paper.Algebra (1.6s)
+✔ [6295/6341] Built Paper.Spectra (1.5s)
+✔ [6297/6341] Built Paper.Analysis (1.6s)
+✔ [6299/6341] Built Paper.Basis (1.7s)
+✔ [6301/6341] Built Paper.Irreducible (1.8s)
+✔ [6303/6341] Built Paper.Weyl (1.6s)
+✔ [6305/6341] Built Paper.PolySpec (1.7s)
+✔ [6307/6341] Built Paper.Ordering (1.8s)
+✔ [6309/6341] Built Paper.Inverse (1.9s)
+✔ [6311/6341] Built Paper.Trapezoid (1.9s)
+✔ [6313/6341] Built Paper.Sphere (1.9s)
+✔ [6315/6341] Built Paper.Theta (1.9s)
+✔ [6317/6341] Built Paper.Kernel (1.8s)
+✔ [6319/6341] Built Paper.Parity (1.7s)
+✔ [6321/6341] Built Paper.Signs (1.7s)
+✔ [6323/6341] Built Paper.Crossing (1.7s)
+✔ [6325/6341] Built Paper.Paths (1.7s)
+✔ [6327/6341] Built Paper.PoleBounds (1.7s)
+✔ [6329/6341] Built Paper.Graph (1.0s)
+✔ [6331/6341] Built Paper.Classical (1.9s)
+✔ [6333/6341] Built Paper.Planck (2.1s)
+✔ [6335/6341] Built Paper.Dimension (1.6s)
+✔ [6337/6341] Built Paper.Results (1.7s)
+✔ [6339/6341] Built Paper (1.5s)
+Build completed successfully (6341 jobs).
+
+2. Main statements and complete axiom report
+$ lake env lean -DwarningAsError=true Check.lean
+Axial.Weyl.Rules.equations {n : ℕ} {D : Data n} {p : Polynomial ℝ} (r : Weyl.Rules D p) : D.PolynomialModel p
+Axial.Poly.eq13 {n : ℕ} (p : Polynomial ℝ) (Z A : Mat n) : S (Poly.prim p) Z A = Poly.symm p Z A
+Axial.Weyl.eq14 {n : ℕ} (D : Data n) (p : Polynomial ℝ) (i : Fin 3) :
+  (Weyl.Q D) (Weyl.multiplier p * MvPolynomial.X i) = S (Poly.prim p) D.Z (Weyl.coordinate D i)
+Axial.Data.eq25 {n : ℕ} (D : Data n) (sphere : D.X ^ 2 + D.Y ^ 2 + D.Z ^ 2 = D.R ^ 2 • 1) :
+  Monotone (D.v ∘ ⇑D.order) ∧ ∀ (i : Fin n), D.v (D.order i) ∈ Set.Icc (-D.R) D.R
+Axial.Data.PolynomialModel.eq36 {n : ℕ} {D : Data n} {p : Polynomial ℝ} (E : D.PolynomialModel p) {j i : Fin n}
+  (e : D.Edge j i) : ∫ (z : ℝ) in D.v j..D.v i, Poly.weight p (D.v j) (D.v i) z = 0
+Axial.polynomial_sign {n : ℕ} {D : Data n} {p : Polynomial ℝ} (E : D.PolynomialModel p) (hp : Poly.Positive p D.R)
+  (hd : 0 < p.natDegree) {i j : Fin n} (e : D.Edge j i) :
+  D.v j < D.v i ∧ (∃ x ∈ Poly.changes p D.R, D.v j < x ∧ x < D.v i) ∧ Poly.nH p D.R ≤ p.natDegree - 1
+Axial.polynomial_bounds {n : ℕ} {D : Data n} {p : Polynomial ℝ} (E : D.PolynomialModel p) (hp : Poly.Positive p D.R)
+  (hd : 0 < p.natDegree) :
+  have k := ↑(Poly.nH p D.R);
+  1 ≤ Poly.nH p D.R ∧
+    Poly.nH p D.R ≤ p.natDegree - 1 ∧
+      2 ≤ p.natDegree ∧
+        0 < degreeBound p D.R ∧
+          degreeBound p D.R ≤ D.R / (Poly.maximum p D.R * √(k * (k + 2))) ∧
+            D.R / (Poly.maximum p D.R * √(k * (k + 2))) ≤ D.h
+Axial.polynomial_dimension {n : ℕ} {D : Data n} {p : Polynomial ℝ} (E : D.PolynomialModel p) (hp : Poly.Positive p D.R)
+  (hd : 0 < p.natDegree) (hi : D.Irreducible) (hv : D.Simple) :
+  StrictMono (D.v ∘ ⇑D.order) ∧
+    (∀ (i j : Fin n), ↑i + 1 = ↑j → D.Edge (D.order i) (D.order j)) ∧
+      n - 1 ≤ Poly.nH p D.R ∧
+        Poly.nH p D.R ≤ p.natDegree - 1 ∧ n ≤ Poly.nH p D.R + 1 ∧ Poly.nH p D.R + 1 ≤ p.natDegree ∧ n ≤ p.natDegree
+Axial.polynomial_no_classical_limit {p : Polynomial ℝ} {R : ℝ} (hp : Poly.Positive p R) (hd : 0 < p.natDegree)
+  {h : ℕ → ℝ} (realized : ∃ᶠ (k : ℕ) in Filter.atTop, ∃ m A, A.PolynomialModel p ∧ A.R = R ∧ A.h = h k) :
+  ¬Filter.Tendsto h Filter.atTop (nhds 0)
+Axial.Pole.eq46 {n : ℕ} (a b : ℝ) {Z : Mat n} (hz : IsUnit Z) (A : Mat n) :
+  S (Pole.prim a b) Z A = a • A + b • (Z⁻¹ * A * Z⁻¹)
+Axial.Data.PoleModel.paired {n : ℕ} {D : Data n} {a b : ℝ} (E : D.PoleModel a b) :
+  Multiset.map D.v Finset.univ.val = Multiset.map (fun i => -D.v i) Finset.univ.val
+Axial.inverse_square {n : ℕ} {D : Data n} {a b : ℝ} (E : D.PoleModel a b) :
+  Even n ∧
+    0 < a ∧ b / a ≤ D.R ^ 2 / (7 + 4 * √3) ∧ 0 < 3 * √3 / 2 * (1 / a) * √(b / a) ∧ 3 * √3 / 2 * (1 / a) * √(b / a) ≤ D.h
+Axial.Data.PoleModel.no_classical_limit {a b : ℝ} {H : ℕ → ℝ}
+  (realized : ∃ᶠ (k : ℕ) in Filter.atTop, ∃ m A, A.PoleModel a b ∧ A.h = H k) : ¬Filter.Tendsto H Filter.atTop (nhds 0)
+'Axial.Data.diagonalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.real_act' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.map_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.map_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.adjW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Equations.products' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Equations.raising' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Equations.assoc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Equations.spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.row_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.column_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.incoming' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.outgoing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.sink' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.associate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.tied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.functional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.eq24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.square_coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.eq25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.G2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.H1_H2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.primitive_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.mean_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.mean_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.insertion_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.eq13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.eq14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.axial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.specialize_sphere' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.diagonal_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.matrix_mean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.word_of_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.marked_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.repeated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Q_monomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Q_constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Q_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Q_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Q_multiplier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Q_F' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Q_gradient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Rules.specialize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.Rules.equations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Weyl.eq14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.F1_scaled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.F1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.mean_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.mean_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.weight_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.zLambda_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.slope_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.curvature_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.eq35' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.trapezoid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.mean_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.increasing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.eq31' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.edge_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.eq36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.H_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.H_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.H_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.eq39' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.change_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.sign_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.both_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.sign_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.edge_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.index_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.max_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.max_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.max_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.lowest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.lowest_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.terminal_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.step_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.G8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.path_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.G5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.terminal_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.final_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.G6_G7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.eq40' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Irreducible.H6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.commute_from_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Irreducible.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.rectangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.H4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.H5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.unique_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Spectral.eq25' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.Simple.eq42' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.path_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.consecutive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.eq43' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.eq44' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.J1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.inverse_deriv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.eq46' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.J2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.inverse_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.spectral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.theta_car' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.theta_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.J8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.mean_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.J9_J11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.min_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.diag_roots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.J4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.J5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.gram_match' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.peel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.paired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.opposite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.smallest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.J12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.J13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.crossing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.J14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.J15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.sum_norms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.radius_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Pole.h_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.no_zero_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.eq47' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.eq48' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PoleModel.no_classical_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.mem_changes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Poly.average_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.eq29' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.Data.PolynomialModel.eq34' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.polynomial_sign' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.polynomial_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.polynomial_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.polynomial_no_classical_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Axial.inverse_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+3. Kernel replay
+$ LEAN_NUM_THREADS=3 lake env leanchecker --verbose Paper
+replaying Paper
+replaying Paper.Basis
+replaying Paper.Classical
+replaying Paper.Analysis
+replaying Paper.Parity
+replaying Paper.Irreducible
+replaying Paper.Kernel
+replaying Paper.Sphere
+replaying Paper.Theta
+replaying Paper.Paths
+replaying Paper.Ordering
+replaying Paper.Core
+replaying Paper.Spectra
+replaying Paper.Graph
+replaying Paper.Weyl
+replaying Paper.Dimension
+replaying Paper.PoleBounds
+replaying Paper.Results
+replaying Paper.PolySpec
+replaying Paper.Crossing
+replaying Paper.Planck
+replaying Paper.Trapezoid
+replaying Paper.Inverse
+replaying Paper.Algebra
+replaying Paper.Signs
+Exit status 0
+
+4. File digests (SHA-256)
+5375c2c5e323f40c0031aa8c82f66bb9197214001039e6a8c9ff2a5eb3aa24a9  .gitignore
+ea036a73e0012b05f733420cbff689586758ed9f4ccc7fed8a990b927d4c2e3a  lakefile.toml
+8fb7c58358b1b6d48fcc33c9b1346e0b3e1e0fca517e1e3c0f8d36860b75c205  lean-toolchain
+6b427985153f4972f232c6c1449ca5922739fa5e183d9a46318c77f4694e96ac  lake-manifest.json
+025e0a81caf7974352b6fc249b1a80aee6daabe8ab119ec0ff51734662b078d7  Check.lean
+cfa11a34ae68212c911dd81680475cf50cb86440794d2f50198e155839f2233c  verify.sh
+27de7b533ea6d9f668fd0e870a74506a9b905922b1ebfee0fad834fb84370e18  README.md
+6cbd998c7a53b2fc8d96ffbe0d9b21591507e894329b5dbbc55e7c56c1705b3f  Paper.lean
+ee42235a294f15aab9d5523e243aee9d109ea2a52efdf40431539624de29ea96  Paper/Algebra.lean
+c9f64dd07819e8d6ccbd8480bd5eba248d01961b947eceae75e3101ba179eda6  Paper/Analysis.lean
+0af88909d0abba093d828237a8875c1ff723081238849a58e55595af8a6672a5  Paper/Basis.lean
+646b626cb2702087f621db5b309214ea87d5acd748db35af739398c7754df5ea  Paper/Classical.lean
+60cacfbdbbe4df44060984fde6a6b48ecc241330deca86d3493c240c482a22ed  Paper/Core.lean
+80730166eb4712b0f8968beb69f79d140fff336aa1c963277707f3298e18985c  Paper/Crossing.lean
+de5f2594bc354471a4c49a49c2c16aaa4c9b8a94478fbe62593440b7e136ea37  Paper/Dimension.lean
+2aa045a5b00583a8456ccf9c21eeee9547a4c0155595f05454fb64809a30500f  Paper/Graph.lean
+cd58d4951d64966ed90925b76c2dc6b541e6cd94574ec5e98b04eaefd330b2ba  Paper/Inverse.lean
+89fd56a71a73300c1cf933f0246d3af6b3e3e4a17c4ae83b51009b4183021373  Paper/Irreducible.lean
+2d3be23e8b311599f08bbf014586030b68260902ee28772d01f22ffae2735534  Paper/Kernel.lean
+0f839f60897d2c8c6455c133a75b84fe55f53174e4b9ae076a239807ecc0ffb6  Paper/Ordering.lean
+1aa8ff41126ee7bd8968e17b66f861bccf7149d7dead7c9c2a597bfb096fd257  Paper/Parity.lean
+06a9fa89fb69190144ffbc258d6da9b445e7b4af0418c4f634f27cd5848d40d2  Paper/Paths.lean
+6fc3eac34309240fb00f356d3096158d9ca1144356a1204ff45d548eac667a21  Paper/Planck.lean
+8af30845d61f5ee2212ede39c1fe93fe519204e56ddb53992b3dbe4da0c11473  Paper/PoleBounds.lean
+7b54081b0351461fbb981eb36140082892e60a3d0fab87e256bf09c0cba690d0  Paper/PolySpec.lean
+9ab67dd9d4bc29d7dad46beee910e367134cf3aadd33a5d914cf79181f966387  Paper/Results.lean
+ca7b4af56977a61ce9c80e435ba62776697867857d8ad3c683e21b12bb620218  Paper/Signs.lean
+5da5b9afa7cabcdc70f9133a2f128397f0eefa2c67ae935eb772d30ba0bde417  Paper/Spectra.lean
+81000bff7b1398d4075053f206c016322d40a4a4bcb077975b4be3ecb0918946  Paper/Sphere.lean
+d51f86899ad4dd885dd8cf4caa0494a449ebc8787e648165f1c93e1498a2721f  Paper/Theta.lean
+9a930a6b48a1cdcba62f7331d1aafdcea09fff838f82c3d14b97e6cd1bdfa4b2  Paper/Trapezoid.lean
+047e82a97e82af5d0e81d5ff3a87641af049e4df0d85ce8d8356126102faddd6  Paper/Weyl.lean

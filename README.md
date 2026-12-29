@@ -36,3 +36,22 @@ python figures/fig4.py      # fig_4/a1 a2 colorbar b1 b2 c1 c2 c3 key_N key_line
 | Fig. 4 | (a1) final L_ac of the fuzzy-sphere solution, (a2) lowest over all solutions; (b1–2) ħ_N of every solution at η = 10⁻², 10⁻⁴, dot colour = its final L_ac, bold = the original solution; (c1–3) running minimum of L_ac at η = 10⁻¹, 10⁻², 10⁻⁴, solid = fuzzy-sphere start, dashed = best general-solution start (App. K)|
 
 Each script reads `quantization/results/` (the JSON files written by the four `quantization` scripts) and writes the panels of its figure as PNGs to `figures/fig_N/` (ex. `figures/fig_2/` contains panels for fig. 2).
+
+## Lean proofs of the analytic results (lean folder)
+
+Full details (hypotheses of each theorem, guide to the proof, manuscript notes) are in [lean/README.md](lean/README.md).
+
+| file | paper | what it does |
+|---|---|---|
+| `lean/Paper/Results.lean` | Secs. II, IV, V, Apps. F–J | the main theorem statements: Weyl ordering ⇒ Eqs. (10), (11), (15); the sign-change, ħ and dimension bounds for polynomial λ (39)–(44); pairing, even N and (47), (48) for λ(z) = λ₀ + λ₋₂z⁻²; no classical limit |
+| `lean/Paper/*.lean` | | the proofs, one file per step (table in `lean/README.md`) |
+| `lean/Check.lean` | | examples using the Weyl rules directly, and the axiom audit of every named theorem and lemma |
+| `lean/verify.sh` | | build + examples + axiom audit + kernel replay |
+| `lean/Verification.txt` | | record of the pinned run: build, theorem statements, axiom audit, kernel replay |
+
+```
+(cd lean && lake exe cache get)     # once: downloads Mathlib v4.37.1 and its prebuilt cache
+sh lean/verify.sh                   # lake build Paper, Check.lean, leanchecker   -> "Build, examples, axiom audit and kernel replay all passed."
+```
+
+Needs Git and elan; Lean 4.37.1 is pinned in `lean/lean-toolchain` and installed by elan on first use. `verify.sh` changes into `lean/` itself, so it runs from the root (or anywhere). To only build the proofs: `(cd lean && lake build Paper)`.
